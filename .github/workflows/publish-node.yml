@@ -1,36 +1,29 @@
 name: publish-node
 
+# Publishes with npm trusted publishing: npm checks this workflow's GitHub identity,
+# so there is no npm token to store or expire.
 on:
   push:
     tags: ["node-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v5
-      - name: Check npm token
-        id: gate
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "NPM_TOKEN not set — skipping publish."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v5
-        if: steps.gate.outputs.ready == 'true'
         with:
-          node-version: 20
+          node-version: 24
           registry-url: "https://registry.npmjs.org"
       - name: Build & publish
-        if: steps.gate.outputs.ready == 'true'
         working-directory: node
         run: |
+          npm install -g npm@^11.5.1
           npm install
           npm run build
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
