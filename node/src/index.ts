@@ -98,6 +98,31 @@ export interface MessageList {
 }
 
 /** Thrown when the API returns a non-2xx response. */
+/** One finding from the pre-send check. */
+export interface ContentFinding {
+  category?: "content" | "links" | "images" | "accessibility";
+  id: string;
+  severity: "good" | "warn" | "bad";
+  title: string;
+  detail: string;
+}
+
+export interface ContentCheckResult {
+  /** 0-100, higher is safer. */
+  score: number;
+  rating: "good" | "fair" | "poor";
+  findings: ContentFinding[];
+}
+
+export interface AddressValidation {
+  email: string;
+  verdict: "deliverable" | "risky" | "undeliverable" | "unknown";
+  /** Why, e.g. "disposable", "role", "no_mx", "typo". */
+  reasons: string[];
+  /** A corrected address when the domain looks like a typo of a big provider. */
+  suggestion?: string;
+}
+
 export class MailhusetError extends Error {
   readonly status: number;
   readonly code?: string;
@@ -191,11 +216,15 @@ export class Mailhuset {
     get: (id: string): Promise<Message> =>
       this.#request<Message>("GET", `/email/${encodeURIComponent(id)}`),
 
-    /** List recent messages, newest first. */
-    list: (opts: { limit?: number; offset?: number } = {}): Promise<MessageList> => {
+    /** List recent messages, newest first. Filter by status or search subject / exact recipient. */
+    list: (
+      opts: { limit?: number; offset?: number; status?: string; search?: string } = {},
+    ): Promise<MessageList> => {
       const query = new URLSearchParams();
       if (opts.limit != null) query.set("limit", String(opts.limit));
       if (opts.offset != null) query.set("offset", String(opts.offset));
+      if (opts.status) query.set("status", opts.status);
+      if (opts.search) query.set("search", opts.search);
       const qs = query.toString();
       return this.#request<MessageList>("GET", `/email${qs ? `?${qs}` : ""}`);
     },
@@ -220,6 +249,36 @@ export class Mailhuset {
       this.#request("POST", `/domains/${encodeURIComponent(domain)}/verify`),
     remove: (domain: string): Promise<unknown> =>
       this.#request("DELETE", `/domains/${encodeURIComponent(domain)}`),
+  };
+
+  /** Inspect a draft before sending: spam signals, links, images, accessibility. Sends nothing. */
+  readonly content = {
+    check: (input: {
+      subject?: string;
+      html?: string;
+      text?: string;
+      bulk?: boolean;
+      checkLinks?: boolean;
+    }): Promise<ContentCheckResult> => this.#request("POST", "/content/check", input),
+  };
+
+  /** Check whether addresses can receive email. */
+  readonly addresses = {
+    validate: (email: string): Promise<AddressValidation> =>
+      this.#request("POST", "/addresses/validate", { email }),
+    validateBatch: (emails: string[]): Promise<{ results: AddressValidation[] }> =>
+      this.#request("POST", "/addresses/validate-batch", { emails }),
+  };
+
+  /** Report that something happened for a person; starts or ends automations. */
+  readonly events = {
+    send: (params: {
+      name: string;
+      email: string;
+      data?: Record<string, unknown>;
+      fields?: Record<string, unknown>;
+    }): Promise<{ accepted: boolean; started: number; exited: number }> =>
+      this.#request("POST", "/events", params),
   };
 
   /** Stored templates. */

@@ -4,6 +4,10 @@ Official client libraries for the [Mailhuset](https://mailhuset.com) transaction
 email API. All four cover the same surface: `emails` (send / batch / get / list),
 `suppressions`, `domains`, and `templates`.
 
+The Node package also ships the `mailhuset` command-line tool (`npx mailhuset --help`),
+and [`agent-skill/`](agent-skill) is a skill that teaches coding agents (Claude Code,
+Cursor, Codex) to send with Mailhuset.
+
 | Language | Package | Install |
 | --- | --- | --- |
 | Node | [`node/`](node) | `npm install mailhuset` |

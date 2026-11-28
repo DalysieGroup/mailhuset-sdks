@@ -1,7 +1,8 @@
 {
   "name": "mailhuset",
-  "version": "0.3.0",
-  "description": "Official Node client for the Mailhuset transactional email API.",
+  "version": "0.4.0",
+  "description": "Official Node client and command-line tool for the Mailhuset email API.",
+  "bin": { "mailhuset": "./dist/cli.js" },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,9 +16,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run build",
-    "test": "npm run build && node --test test/send.test.mjs"
+    "test": "npm run build && node --test test/send.test.mjs test/cli.test.mjs"
   },
-  "keywords": ["email", "transactional", "mailhuset", "api", "smtp"],
+  "keywords": ["email", "transactional", "mailhuset", "api", "smtp", "cli"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DalysieGroup/mailhuset-sdks.git",
