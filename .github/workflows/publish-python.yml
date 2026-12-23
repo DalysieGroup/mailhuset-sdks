@@ -6,9 +6,10 @@ on:
 
 jobs:
   publish:
-    # Token upload with twine, no trusted publishing or attestations, so it
-    # needs nothing GitHub-hosted. Delete DMH_RUNNER and CI_RUNNER to fall back.
-    runs-on: ${{ fromJSON(vars.DMH_RUNNER || vars.CI_RUNNER || '"ubuntu-latest"') }}
+    # Stays GitHub-hosted. This repo is public, and the org runner group that
+    # holds the BuildStack runners does not admit public repositories, so a
+    # job routed there queues forever.
+    runs-on: ubuntu-latest # runner-exception: public repo; the BuildStack runner group does not allow public repositories
     env:
       PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
     steps:
