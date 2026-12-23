@@ -13,7 +13,11 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # Stays GitHub-hosted. npm trusted publishing (and the provenance it adds
+    # automatically) only accepts GitHub-hosted runners; on BuildStack the
+    # publish would fail and the package would lose its provenance. The repo is
+    # also public, which the BuildStack runner group does not admit.
+    runs-on: ubuntu-latest # runner-exception: npm trusted publishing and provenance require a GitHub-hosted runner
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
